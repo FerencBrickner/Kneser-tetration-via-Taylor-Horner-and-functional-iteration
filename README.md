@@ -1,0 +1,46 @@
+# Kneser's tetration
+
+A numerical approximation of natural tetration for real and complex heights.
+
+## It utilizes:
+- Precomputed Kneser Taylor coefficients up to degree 50
+- Horner's method for efficient polynomial evaluation
+- Computational domain reduction to a centered fundamental strip
+- Iterated exponential and logarithmic functions
+- Numerically stable evaluation of log(1 + z) via the inverse hyperbolic tangent
+
+## Supported domain
+- Real heights greater than or equal to -2
+- Complex heights with an imaginary component between -0.5 and 0.5
+
+## Visualizations
+
+### Domain coloring
+![Domain coloring](heatmaps/kneser_tetration.png)
+
+### Polar grid
+![Polar grid](heatmaps/kneser_polar_grid.png)
+
+### Magnitude
+![Magnitude](heatmaps/kneser_magnitude.png)
+
+### Phase
+![Phase](heatmaps/kneser_phase.png)
+
+### Real component
+![Real component](heatmaps/kneser_real_component.png)
+
+### Imaginary component
+![Imaginary component](heatmaps/kneser_imaginary_component.png)
+
+### Sensitivity
+![Sensitivity](heatmaps/kneser_sensitivity.png)
+
+### Recurrence residual
+![Recurrence residual](heatmaps/kneser_recurrence_residual.png)
+
+### Cauchy–Riemann residual
+![Cauchy–Riemann residual](heatmaps/kneser_cauchy_riemann_residual.png)
+
+## Ideas
+- https://math.stackexchange.com/a/2308955
