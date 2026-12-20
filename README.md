@@ -21,6 +21,9 @@ A numerical approximation of natural tetration for real and complex heights.
 ### Polar grid
 ![Polar grid](heatmaps/kneser_polar_grid.png)
 
+### 3D Surface plot
+![Surface_plot](surface_plots/tetration_3d_magnitude.png)
+
 ### Magnitude
 ![Magnitude](heatmaps/kneser_magnitude.png)
 

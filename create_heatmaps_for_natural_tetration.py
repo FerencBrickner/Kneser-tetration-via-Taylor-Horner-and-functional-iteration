@@ -14,7 +14,7 @@ from natural_tetration import compute_natural_tetration_via_kneser_method
 def configure_logging(*, level: int = logging.INFO) -> None:
     logging.basicConfig(
         level=level,
-        format=("%(asctime)s | " "%(levelname)-8s | " "%(message)s"),
+        format="%(asctime)s | " "%(levelname)-8s | " "%(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 
