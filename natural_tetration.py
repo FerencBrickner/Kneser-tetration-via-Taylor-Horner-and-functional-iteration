@@ -101,7 +101,14 @@ def compute_natural_tetration_via_kneser_method(
         result = 1 + centered_tetration_offset_from_unity
 
         for _ in range(integer_shift):
-            result = exp(result)
+            try:
+                result = exp(result)
+
+            except OverflowError:
+                if abscissa.imag == 0.0:
+                    return float("inf")
+
+                return complex(float("nan"), float("nan"))
     else:
         _ = "applying logarithmic iteration"
         result = 2 * atanh(
