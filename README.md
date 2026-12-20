@@ -8,6 +8,7 @@ A numerical approximation of natural tetration for real and complex heights.
 - Computational domain reduction to a centered fundamental strip
 - Iterated exponential and logarithmic functions
 - Numerically stable evaluation of log(1 + z) via the inverse hyperbolic tangent
+- Singularity subtraction
 
 ## Supported domain
 - Real heights greater than or equal to -2
@@ -47,3 +48,4 @@ A numerical approximation of natural tetration for real and complex heights.
 
 ## Ideas
 - https://math.stackexchange.com/a/2308955
+- https://mizugadro.mydns.jp/PAPERS/2010vladie.pdf

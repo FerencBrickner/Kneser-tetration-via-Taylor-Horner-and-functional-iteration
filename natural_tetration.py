@@ -12,6 +12,7 @@ def compute_natural_tetration_via_kneser_method(
 
     Ideas:
     https://math.stackexchange.com/a/2308955
+    https://mizugadro.mydns.jp/PAPERS/2010vladie.pdf
     """
 
     _ = "precomputed Taylor coefficients of degrees 1 through 50"
@@ -69,6 +70,14 @@ def compute_natural_tetration_via_kneser_method(
         -1.7757255986762984e-17,
     )
 
+    SINGULARITY_SUBTRACTED_TAYLOR_COEFFICIENTS: Final[tuple[float, ...]] = tuple(
+        coefficient - (-1) ** (degree + 1) / (degree * 2 ** degree)
+            for degree, coefficient in enumerate(
+            KNESER_TAYLOR_COEFFICIENTS,
+            start=1,
+        )
+    )
+
     _ = "validating the abscissa"
 
     assert (
@@ -83,16 +92,25 @@ def compute_natural_tetration_via_kneser_method(
     integer_shift = round(abscissa.real)
     centered_abscissa = abscissa - integer_shift
 
-    _ = "evaluating the Taylor series without its constant term via Horner's method"
+    _ = "evaluating the singularity-subtracted Taylor series via Horner's method"
 
     horner_accumulator: Number = 0j
 
-    for coefficient in reversed(KNESER_TAYLOR_COEFFICIENTS):
+    for coefficient in reversed(SINGULARITY_SUBTRACTED_TAYLOR_COEFFICIENTS):
         horner_accumulator = (
             coefficient + centered_abscissa * horner_accumulator
         )
 
-    centered_tetration_offset_from_unity: Number = centered_abscissa * horner_accumulator
+    _ = "restoring the logarithmic singularity"
+
+    logarithmic_contribution: Number = 2 * atanh(
+        centered_abscissa / (4 + centered_abscissa)
+    )
+
+    centered_tetration_offset_from_unity: Number = (
+        centered_abscissa * horner_accumulator
+        + logarithmic_contribution
+    )
 
     _ = "applying exponential or logarithmic iteration"
 
