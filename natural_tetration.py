@@ -8,7 +8,8 @@ def compute_natural_tetration_via_kneser_method(
     abscissa: Number,
 ) -> Number:
     """
-    Kneser tetration via Taylor expansion and iteration.
+    Kneser tetration via Taylor expansion, Horner's method, singularity subtraction,
+    logarithmic and exponential iteration.
 
     Ideas:
     https://math.stackexchange.com/a/2308955
@@ -80,9 +81,11 @@ def compute_natural_tetration_via_kneser_method(
 
     _ = "validating the abscissa"
 
+    MAXIMUM_IMAGINARY_COMPONENT: Final[float] = 1.2
+
     assert (
-        abs(abscissa) < float("inf") and abs(abscissa.imag) <= 0.5
-    ), "The supported imaginary range is [-0.5, 0.5]."
+        abs(abscissa) < float("inf") and abs(abscissa.imag) <= MAXIMUM_IMAGINARY_COMPONENT
+    ), f"The supported imaginary range is [-{MAXIMUM_IMAGINARY_COMPONENT}, {MAXIMUM_IMAGINARY_COMPONENT}]."
 
     if abscissa.imag == 0 and abscissa.real <= -2:
         return float("-INF")

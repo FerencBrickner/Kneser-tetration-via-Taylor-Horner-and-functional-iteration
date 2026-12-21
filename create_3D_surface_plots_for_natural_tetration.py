@@ -13,11 +13,12 @@ from natural_tetration import compute_natural_tetration_via_kneser_method
 
 REAL_MINIMUM: Final[float] = -1.99
 REAL_MAXIMUM: Final[float] = 3.5
-IMAGINARY_MINIMUM: Final[float] = -0.5
-IMAGINARY_MAXIMUM: Final[float] = 0.5
+
+IMAGINARY_MINIMUM: Final[float] = -1.2
+IMAGINARY_MAXIMUM: Final[float] = 1.2
 
 REAL_SAMPLE_COUNT: Final[int] = 601
-IMAGINARY_SAMPLE_COUNT: Final[int] = 101
+IMAGINARY_SAMPLE_COUNT: Final[int] = 242
 
 LOGARITHMIC_FLOOR: Final[float] = 1e-16
 

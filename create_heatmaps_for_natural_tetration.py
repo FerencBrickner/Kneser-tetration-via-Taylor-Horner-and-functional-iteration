@@ -53,6 +53,9 @@ def generate_kneser_tetration_heatmaps() -> None:
     _ = "defining the computational domain"
 
     with log_step("Defining configuration constants"):
+        IMAGINARY_LIMIT: Final[float] = 1.2
+        logging.info("IMAGINARY_LIMIT = %s", IMAGINARY_LIMIT)
+
         logging.info("Defining pixels per unit.")
         PIXELS_PER_UNIT: Final[int] = 512
         logging.info("PIXELS_PER_UNIT = %d", PIXELS_PER_UNIT)
@@ -75,7 +78,7 @@ def generate_kneser_tetration_heatmaps() -> None:
 
         logging.info("Defining figure dimensions.")
         FIGURE_WIDTH: Final[int] = 2000
-        FIGURE_HEIGHT: Final[int] = 500
+        FIGURE_HEIGHT: Final[int] = 900
         logging.info("FIGURE_WIDTH = %d", FIGURE_WIDTH)
         logging.info("FIGURE_HEIGHT = %d", FIGURE_HEIGHT)
 
@@ -95,15 +98,20 @@ def generate_kneser_tetration_heatmaps() -> None:
             f"{len(real_abscissae):,}",
         )
 
-        logging.info("Generating imaginary abscissae within [-0.5, 0.5].")
-
-        imaginary_abscissae = np.linspace(
-            -0.5, 0.5, PIXELS_PER_UNIT + 1
+        logging.info(
+            "Generating imaginary abscissae within [%g, %g].",
+            -IMAGINARY_LIMIT,
+            IMAGINARY_LIMIT,
         )
 
-        logging.info(
-            "Generated %s imaginary abscissae.",
-            f"{len(imaginary_abscissae):,}",
+        imaginary_abscissae = np.linspace(
+            -IMAGINARY_LIMIT,
+            IMAGINARY_LIMIT,
+            2 * round(IMAGINARY_LIMIT * PIXELS_PER_UNIT) + 1,
+        )
+
+        imaginary_step_size = (
+            2 * IMAGINARY_LIMIT / (len(imaginary_abscissae) - 1)
         )
 
         logging.info("Computing the total number of grid points.")
@@ -121,10 +129,8 @@ def generate_kneser_tetration_heatmaps() -> None:
             "Total number of grid points: %s.",
             f"{total_number_of_grid_points:,}",
         )
-        logging.info(
-            "Distance between adjacent abscissae: %.12g.",
-            1 / PIXELS_PER_UNIT,
-        )
+        logging.info("Real step size: %.12g.", 1 / PIXELS_PER_UNIT)
+        logging.info("Imaginary step size: %.12g.", imaginary_step_size)
 
     _ = "preparing the output directory"
 
@@ -667,12 +673,13 @@ def generate_kneser_tetration_heatmaps() -> None:
 
     with log_step("Approximating the partial derivatives"):
         logging.info("Using NumPy finite-difference gradient approximation.")
-        logging.info("Finite-difference step size: %.12g.", 1 / PIXELS_PER_UNIT)
+        logging.info("Real step size: %.12g.", 1 / PIXELS_PER_UNIT)
+        logging.info("Imaginary step size: %.12g.", imaginary_step_size)
 
         with np.errstate(over="ignore", invalid="ignore"):
             imaginary_partial_derivative, real_partial_derivative = np.gradient(
                 ordinates,
-                1 / PIXELS_PER_UNIT,
+                imaginary_step_size,
                 1 / PIXELS_PER_UNIT,
             )
 
