@@ -12,7 +12,7 @@ A numerical approximation of natural tetration for real and complex heights.
 
 ## Supported domain
 - Real heights greater than or equal to -2
-- Complex heights with an imaginary component between -0.5 and 0.5
+- Complex heights with an imaginary component between -1.2 and 1.2
 
 ## Visualizations
 
