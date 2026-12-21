@@ -3,12 +3,13 @@
 A numerical approximation of natural tetration for real and complex heights.
 
 ## It utilizes:
-- Precomputed Kneser Taylor coefficients up to degree 50
+- Precomputed Kneser Taylor coefficients up to degree 100
 - Horner's method for efficient polynomial evaluation
 - Computational domain reduction to a centered fundamental strip
 - Iterated exponential and logarithmic functions
 - Numerically stable evaluation of log(1 + z) via the inverse hyperbolic tangent
 - Singularity subtraction
+- Padé approximants
 
 ## Supported domain
 - Real heights greater than or equal to -2
@@ -47,5 +48,6 @@ A numerical approximation of natural tetration for real and complex heights.
 ![Cauchy–Riemann residual](heatmaps/kneser_cauchy_riemann_residual.png)
 
 ## Ideas
-- https://math.stackexchange.com/a/2308955
-- https://mizugadro.mydns.jp/PAPERS/2010vladie.pdf
+https://math.stackexchange.com/a/2308955
+https://mizugadro.mydns.jp/PAPERS/2010vladie.pdf
+https://tetrationforum.org/printthread.php?tid=221
