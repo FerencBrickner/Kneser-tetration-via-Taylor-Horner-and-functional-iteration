@@ -10,10 +10,11 @@ A numerical approximation of natural tetration for real and complex heights.
 - Numerically stable evaluation of log(1 + z) via the inverse hyperbolic tangent
 - Singularity subtraction
 - Padé approximants
+- Additional expansion points around -3i and 3i.
 
 ## Supported domain
 - Real heights greater than or equal to -2
-- Complex heights with an imaginary component between -1.2 and 1.2
+- Complex heights with an imaginary component between -4.5 and 4.5
 
 ## Visualizations
 

@@ -53,7 +53,7 @@ def generate_kneser_tetration_heatmaps() -> None:
     _ = "defining the computational domain"
 
     with log_step("Defining configuration constants"):
-        IMAGINARY_LIMIT: Final[float] = 1.2
+        IMAGINARY_LIMIT: Final[float] = 4.5
         logging.info("IMAGINARY_LIMIT = %s", IMAGINARY_LIMIT)
 
         logging.info("Defining pixels per unit.")
@@ -68,17 +68,13 @@ def generate_kneser_tetration_heatmaps() -> None:
         LOGARITHMIC_FLOOR: Final[float] = 1e-16
         logging.info("LOGARITHMIC_FLOOR = %s", LOGARITHMIC_FLOOR)
 
-        logging.info("Defining interactive HTML export configuration.")
-        SAVE_INTERACTIVE_HTML: Final[bool] = True
-        logging.info("SAVE_INTERACTIVE_HTML = %s", SAVE_INTERACTIVE_HTML)
-
         logging.info("Defining row logging interval.")
         ROW_LOG_INTERVAL: Final[int] = 1
         logging.info("ROW_LOG_INTERVAL = %d", ROW_LOG_INTERVAL)
 
         logging.info("Defining figure dimensions.")
-        FIGURE_WIDTH: Final[int] = 2000
-        FIGURE_HEIGHT: Final[int] = 900
+        FIGURE_WIDTH: Final[int] = 1500
+        FIGURE_HEIGHT: Final[int] = 1800
         logging.info("FIGURE_WIDTH = %d", FIGURE_WIDTH)
         logging.info("FIGURE_HEIGHT = %d", FIGURE_HEIGHT)
 
@@ -356,29 +352,6 @@ def generate_kneser_tetration_heatmaps() -> None:
                 )
 
                 logging.info("Figure layout configured.")
-
-            if SAVE_INTERACTIVE_HTML:
-                with log_step("Saving interactive HTML heatmap"):
-                    html_output_path = output_directory / f"{filename}.html"
-
-                    logging.info("HTML output path: %s", html_output_path)
-                    logging.info("Writing interactive HTML visualization.")
-
-                    figure.write_html(html_output_path)
-
-                    logging.info(
-                        "Interactive HTML heatmap successfully saved."
-                    )
-
-                    logging.info(
-                        "HTML file size: %.3f MiB.",
-                        html_output_path.stat().st_size / 1024**2,
-                    )
-            else:
-                logging.info(
-                    "Skipping HTML export because "
-                    "SAVE_INTERACTIVE_HTML is False."
-                )
 
             with log_step("Saving static PNG heatmap"):
                 png_output_path = output_directory / f"{filename}.png"

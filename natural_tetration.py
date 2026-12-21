@@ -5,7 +5,10 @@ from precomputed_coefficients import (
     SINGULARITY_SUBTRACTED_TAYLOR_COEFFICIENTS,
     PADE_NUMERATOR_COEFFICIENTS,
     PADE_DENOMINATOR_COEFFICIENTS,
+    SHIFTED_TAYLOR_COEFFICIENTS,
 )
+
+from utils import evaluate_polynomial_via_horner
 
 type Number = complex | float | int
 type ApproximationMethod = Literal["Taylor", "Pade"]
@@ -15,19 +18,8 @@ TAYLOR_MAXIMUM_IMAGINARY_COMPONENT: Final[float] = 1.9
 PADE_MAXIMUM_IMAGINARY_COMPONENT: Final[float] = 2.2
 
 
-def evaluate_polynomial_via_horner(
-    abscissa: Number,
-    coefficients: tuple[float, ...],
-) -> Number:
-    horner_accumulator: Number = 0j
-
-    for coefficient in reversed(coefficients):
-        horner_accumulator = (
-            coefficient + abscissa * horner_accumulator
-        )
-
-    return horner_accumulator
-
+SHIFTED_TAYLOR_MAXIMUM_IMAGINARY_COMPONENT: Final[float] = 4.5
+SHIFTED_TAYLOR_EXPANSION_CENTER: Final[complex] = 3j
 
 class UnknownApproximationMethod(ValueError):
     """Unknown approximation method."""
@@ -36,7 +28,7 @@ class UnknownApproximationMethod(ValueError):
 def compute_natural_tetration_via_kneser_method(
     abscissa: Number,
     *,
-    approximation: ApproximationMethod = "Pade",
+    approximation: ApproximationMethod = "Taylor",
 ) -> Number:
     """
     Kneser tetration via Taylor or Pade approximation, Horner's method,
@@ -47,27 +39,37 @@ def compute_natural_tetration_via_kneser_method(
     https://mizugadro.mydns.jp/PAPERS/2010vladie.pdf
     https://tetrationforum.org/printthread.php?tid=221
 
-    The Taylor approximation supports imaginary heights in [-1.9, 1.9].
-    The Pade approximation supports imaginary heights in [-2.2, 2.2].
+    Both approximation methods support imaginary heights in [-4.5, 4.5].
+
+    The central Taylor approximation is used when abs(Im(z)) <= 1.9.
+    The central Pade approximation is used when abs(Im(z)) <= 2.2.
+
+    Outside these central regions, shifted Taylor expansions
+    centered at +3j and -3j are employed.
     """
 
     _ = "validating the selected approximation method and abscissa"
 
     if approximation == "Taylor":
-        maximum_imaginary_component = TAYLOR_MAXIMUM_IMAGINARY_COMPONENT
+        central_maximum_imaginary_component = (
+            TAYLOR_MAXIMUM_IMAGINARY_COMPONENT
+        )
 
     elif approximation == "Pade":
-        maximum_imaginary_component = PADE_MAXIMUM_IMAGINARY_COMPONENT
+        central_maximum_imaginary_component = (
+            PADE_MAXIMUM_IMAGINARY_COMPONENT
+        )
 
     else:
         raise UnknownApproximationMethod(f"{approximation!r}.")
 
     assert (
-        abs(abscissa) < float("inf")
-        and abs(abscissa.imag) <= maximum_imaginary_component
+            abs(abscissa) < float("inf")
+            and abs(abscissa.imag) <= SHIFTED_TAYLOR_MAXIMUM_IMAGINARY_COMPONENT
     ), (
-        f"The supported imaginary range for {approximation} is "
-        f"[-{maximum_imaginary_component}, {maximum_imaginary_component}]."
+        "The supported imaginary range is "
+        f"[-{SHIFTED_TAYLOR_MAXIMUM_IMAGINARY_COMPONENT}, "
+        f"{SHIFTED_TAYLOR_MAXIMUM_IMAGINARY_COMPONENT}]."
     )
 
     if abscissa.imag == 0 and abscissa.real <= -2:
@@ -79,39 +81,79 @@ def compute_natural_tetration_via_kneser_method(
     centered_abscissa = abscissa - integer_shift
     scaled_centered_abscissa = centered_abscissa / 2
 
-    _ = "evaluating the singularity-subtracted approximation via Horner's method"
+    _ = "selecting and evaluating the appropriate approximation"
 
-    if approximation == "Taylor":
-        regular_contribution: Number = (
-            evaluate_polynomial_via_horner(
-                scaled_centered_abscissa,
-                SINGULARITY_SUBTRACTED_TAYLOR_COEFFICIENTS,
-            )
+    if abs(centered_abscissa.imag) > central_maximum_imaginary_component:
+
+        _ = "reflecting the centered abscissa into the upper half-plane"
+
+        reflected_abscissa = (
+            centered_abscissa.conjugate()
+            if centered_abscissa.imag < 0
+            else centered_abscissa
+        )
+
+        _ = "scaling the abscissa relative to the shifted expansion center"
+
+        shifted_scaled_abscissa = (
+            (
+                    reflected_abscissa - SHIFTED_TAYLOR_EXPANSION_CENTER
+            ) / 2
+        )
+
+        _ = "evaluating the shifted Taylor series via Horner's method"
+
+        centered_tetration_value = evaluate_polynomial_via_horner(
+            shifted_scaled_abscissa,
+            SHIFTED_TAYLOR_COEFFICIENTS,
+        )
+
+        _ = "restoring complex conjugation symmetry"
+
+        if centered_abscissa.imag < 0:
+            centered_tetration_value = centered_tetration_value.conjugate()
+
+        centered_tetration_offset_from_unity = (
+            centered_tetration_value - 1
         )
 
     else:
-        pade_numerator = evaluate_polynomial_via_horner(
-            scaled_centered_abscissa,
-            PADE_NUMERATOR_COEFFICIENTS,
+
+        _ = "evaluating the singularity-subtracted approximation via Horner's method"
+
+        if approximation == "Taylor":
+
+            regular_contribution: Number = (
+                evaluate_polynomial_via_horner(
+                    scaled_centered_abscissa,
+                    SINGULARITY_SUBTRACTED_TAYLOR_COEFFICIENTS,
+                )
+            )
+
+        else:
+
+            pade_numerator = evaluate_polynomial_via_horner(
+                scaled_centered_abscissa,
+                PADE_NUMERATOR_COEFFICIENTS,
+            )
+
+            pade_denominator = evaluate_polynomial_via_horner(
+                scaled_centered_abscissa,
+                PADE_DENOMINATOR_COEFFICIENTS,
+            )
+
+            regular_contribution = pade_numerator / pade_denominator
+
+        _ = "restoring the logarithmic singularity"
+
+        logarithmic_contribution: Number = 2 * atanh(
+            centered_abscissa / (4 + centered_abscissa)
         )
 
-        pade_denominator = evaluate_polynomial_via_horner(
-            scaled_centered_abscissa,
-            PADE_DENOMINATOR_COEFFICIENTS,
+        centered_tetration_offset_from_unity: Number = (
+            scaled_centered_abscissa * regular_contribution
+            + logarithmic_contribution
         )
-
-        regular_contribution = pade_numerator / pade_denominator
-
-    _ = "restoring the logarithmic singularity"
-
-    logarithmic_contribution: Number = 2 * atanh(
-        centered_abscissa / (4 + centered_abscissa)
-    )
-
-    centered_tetration_offset_from_unity: Number = (
-        scaled_centered_abscissa * regular_contribution
-        + logarithmic_contribution
-    )
 
     _ = "applying exponential or logarithmic iteration"
 
