@@ -11,6 +11,7 @@ A numerical approximation of natural tetration for real and complex heights.
 - Singularity subtraction
 - Padé approximants
 - Additional expansion points around -3i and 3i
+- Asymptotic expansion
 
 ## Supported domain
 - Real heights greater than or equal to -2

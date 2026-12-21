@@ -14,11 +14,11 @@ from natural_tetration import compute_natural_tetration_via_kneser_method
 REAL_MINIMUM: Final[float] = -1.99
 REAL_MAXIMUM: Final[float] = 3.5
 
-IMAGINARY_MINIMUM: Final[float] = -4.5
-IMAGINARY_MAXIMUM: Final[float] = 4.5
+IMAGINARY_MINIMUM: Final[float] = -5.0
+IMAGINARY_MAXIMUM: Final[float] = 5.0
 
 REAL_SAMPLE_COUNT: Final[int] = 601
-IMAGINARY_SAMPLE_COUNT: Final[int] = 901
+IMAGINARY_SAMPLE_COUNT: Final[int] = 1001
 
 LOGARITHMIC_FLOOR: Final[float] = 1e-16
 
@@ -170,7 +170,7 @@ def main() -> None:
                 aspectmode="manual",
                 aspectratio=dict(
                     x=1.0,
-                    y=1.6,
+                    y=1.8,
                     z=0.85,
                 ),
                 camera=dict(

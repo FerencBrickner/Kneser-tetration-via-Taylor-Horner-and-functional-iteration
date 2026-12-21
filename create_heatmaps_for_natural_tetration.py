@@ -53,7 +53,7 @@ def generate_kneser_tetration_heatmaps() -> None:
     _ = "defining the computational domain"
 
     with log_step("Defining configuration constants"):
-        IMAGINARY_LIMIT: Final[float] = 4.5
+        IMAGINARY_LIMIT: Final[float] = 5.0
         logging.info("IMAGINARY_LIMIT = %s", IMAGINARY_LIMIT)
 
         logging.info("Defining pixels per unit.")

@@ -1,11 +1,17 @@
+from math import ceil, isfinite, pi
 from cmath import atanh, exp, log
 from typing import Final, Literal
+
 
 from precomputed_coefficients import (
     SINGULARITY_SUBTRACTED_TAYLOR_COEFFICIENTS,
     PADE_NUMERATOR_COEFFICIENTS,
     PADE_DENOMINATOR_COEFFICIENTS,
     SHIFTED_TAYLOR_COEFFICIENTS,
+    ASYMPTOTIC_FIXED_POINT,
+    ASYMPTOTIC_EXPANSION_PARAMETER,
+    ASYMPTOTIC_PERIODIC_COEFFICIENT,
+    ASYMPTOTIC_COEFFICIENTS,
 )
 
 from utils import evaluate_polynomial_via_horner
@@ -17,12 +23,93 @@ type ApproximationMethod = Literal["Taylor", "Pade"]
 TAYLOR_MAXIMUM_IMAGINARY_COMPONENT: Final[float] = 1.9
 PADE_MAXIMUM_IMAGINARY_COMPONENT: Final[float] = 2.2
 
+ASYMPTOTIC_DIRECT_EVALUATION_INTERCEPT: Final[float] = 4.0
+
+ASYMPTOTIC_DIRECT_EVALUATION_SLOPE: Final[float] = (
+    ASYMPTOTIC_FIXED_POINT.real / ASYMPTOTIC_FIXED_POINT.imag
+)
 
 SHIFTED_TAYLOR_MAXIMUM_IMAGINARY_COMPONENT: Final[float] = 4.5
 SHIFTED_TAYLOR_EXPANSION_CENTER: Final[complex] = 3j
 
+
 class UnknownApproximationMethod(ValueError):
     """Unknown approximation method."""
+
+
+def evaluate_asymptotic_tetration(
+    abscissa: Number,
+) -> complex:
+    """
+    Evaluating natural tetration using an asymptotic expansion
+    around the complex fixed point of the exponential function.
+    """
+
+    _ = "reflecting the abscissa into the upper half-plane"
+
+    reflected_abscissa = complex(
+        abscissa.real,
+        abs(abscissa.imag),
+    )
+
+    _ = "determining the required exponential iteration count"
+
+    minimum_imaginary_component = (
+        ASYMPTOTIC_DIRECT_EVALUATION_INTERCEPT
+        + ASYMPTOTIC_DIRECT_EVALUATION_SLOPE
+        * reflected_abscissa.real
+    )
+
+    integer_shift: int = 0
+
+    if reflected_abscissa.imag < minimum_imaginary_component:
+        integer_shift = ceil(
+            (
+                minimum_imaginary_component
+                - reflected_abscissa.imag
+            ) / ASYMPTOTIC_DIRECT_EVALUATION_SLOPE
+        )
+
+    shifted_abscissa = reflected_abscissa - integer_shift
+
+    _ = "computing the asymptotic expansion variable"
+
+    epsilon = exp(
+        ASYMPTOTIC_FIXED_POINT * shifted_abscissa
+        + ASYMPTOTIC_EXPANSION_PARAMETER
+    )
+
+    _ = "evaluating the asymptotic polynomial via Horner's method"
+
+    polynomial_contribution = complex(
+        evaluate_polynomial_via_horner(
+            epsilon,
+            ASYMPTOTIC_COEFFICIENTS,
+        )
+    )
+
+    _ = "computing the periodic correction"
+
+    periodic_contribution = (
+        ASYMPTOTIC_PERIODIC_COEFFICIENT
+        * epsilon
+        * exp(2j * pi * shifted_abscissa)
+    )
+
+    result = polynomial_contribution + periodic_contribution
+
+    _ = "applying exponential iteration when necessary"
+
+    for _ in range(integer_shift):
+        try:
+            result = exp(result)
+
+        except OverflowError:
+            return complex(float("nan"), float("nan"))
+
+    _ = "restoring complex conjugation symmetry"
+
+    return result.conjugate() if abscissa.imag < 0 else result
 
 
 def compute_natural_tetration_via_kneser_method(
@@ -31,21 +118,23 @@ def compute_natural_tetration_via_kneser_method(
     approximation: ApproximationMethod = "Taylor",
 ) -> Number:
     """
-    Kneser tetration via Taylor or Pade approximation, Horner's method,
-    singularity subtraction, logarithmic and exponential iteration.
+    Kneser tetration via Taylor, Pade and asymptotic approximations,
+    Horner's method, singularity subtraction, logarithmic and
+    exponential iteration.
 
     Ideas:
     https://math.stackexchange.com/a/2308955
     https://mizugadro.mydns.jp/PAPERS/2010vladie.pdf
     https://tetrationforum.org/printthread.php?tid=221
 
-    Both approximation methods support imaginary heights in [-4.5, 4.5].
-
     The central Taylor approximation is used when abs(Im(z)) <= 1.9.
     The central Pade approximation is used when abs(Im(z)) <= 2.2.
 
     Outside these central regions, shifted Taylor expansions
-    centered at +3j and -3j are employed.
+    centered at +3j and -3j are employed up to abs(Im(z)) = 4.5.
+
+    For abs(Im(z)) > 4.5, an asymptotic expansion around the
+    complex fixed point of the exponential function is employed.
     """
 
     _ = "validating the selected approximation method and abscissa"
@@ -64,16 +153,17 @@ def compute_natural_tetration_via_kneser_method(
         raise UnknownApproximationMethod(f"{approximation!r}.")
 
     assert (
-            abs(abscissa) < float("inf")
-            and abs(abscissa.imag) <= SHIFTED_TAYLOR_MAXIMUM_IMAGINARY_COMPONENT
-    ), (
-        "The supported imaginary range is "
-        f"[-{SHIFTED_TAYLOR_MAXIMUM_IMAGINARY_COMPONENT}, "
-        f"{SHIFTED_TAYLOR_MAXIMUM_IMAGINARY_COMPONENT}]."
-    )
+            isfinite(abscissa.real)
+            and isfinite(abscissa.imag)
+    ), "The abscissa must be finite."
 
     if abscissa.imag == 0 and abscissa.real <= -2:
         return float("-INF")
+
+    _ = "selecting the asymptotic approximation when appropriate"
+
+    if abs(abscissa.imag) > SHIFTED_TAYLOR_MAXIMUM_IMAGINARY_COMPONENT:
+        return evaluate_asymptotic_tetration(abscissa)
 
     _ = "reducing the abscissa to the centered fundamental strip"
 
