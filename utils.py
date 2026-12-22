@@ -1,4 +1,4 @@
-type Number = complex | float |int
+type Number = complex | float | int
 
 
 def evaluate_polynomial_via_horner(
