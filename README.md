@@ -1,4 +1,4 @@
-![Automated testing](https://github.com/FerencBrickner/Kneser-tetration-via-Taylor-Horner-and-functional-iteration/actions/workflows/tests.yml/badge.svg)
+![Automated testing](https://github.com/FerencBrickner/Kneser-tetration-via-Taylor-Horner-and-functional-iteration/actions/workflows/tests.yml/badge.svg?branch=master)
 
 # Kneser's tetration
 
