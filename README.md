@@ -57,5 +57,7 @@ A numerical approximation of natural tetration for real and complex heights.
 
 ## Ideas
 https://math.stackexchange.com/a/2308955
+
 https://mizugadro.mydns.jp/PAPERS/2010vladie.pdf
+
 https://tetrationforum.org/printthread.php?tid=221
