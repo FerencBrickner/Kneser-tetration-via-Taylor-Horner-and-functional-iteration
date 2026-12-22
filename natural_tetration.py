@@ -1,7 +1,7 @@
-from math import ceil, isfinite, pi
+from math import isfinite
 from cmath import atanh, exp, log
 from typing import Final, Literal
-
+from helper_for_asymptotic_part import helper_evaluate_asymptotic_tetration
 
 from precomputed_coefficients import (
     SINGULARITY_SUBTRACTED_TAYLOR_COEFFICIENTS,
@@ -9,9 +9,6 @@ from precomputed_coefficients import (
     PADE_DENOMINATOR_COEFFICIENTS,
     SHIFTED_TAYLOR_COEFFICIENTS,
     ASYMPTOTIC_FIXED_POINT,
-    ASYMPTOTIC_EXPANSION_PARAMETER,
-    ASYMPTOTIC_PERIODIC_COEFFICIENT,
-    ASYMPTOTIC_COEFFICIENTS,
 )
 
 from utils import evaluate_polynomial_via_horner
@@ -35,81 +32,6 @@ SHIFTED_TAYLOR_EXPANSION_CENTER: Final[complex] = 3j
 
 class UnknownApproximationMethod(ValueError):
     """Unknown approximation method."""
-
-
-def evaluate_asymptotic_tetration(
-    abscissa: Number,
-) -> complex:
-    """
-    Evaluating natural tetration using an asymptotic expansion
-    around the complex fixed point of the exponential function.
-    """
-
-    _ = "reflecting the abscissa into the upper half-plane"
-
-    reflected_abscissa = complex(
-        abscissa.real,
-        abs(abscissa.imag),
-    )
-
-    _ = "determining the required exponential iteration count"
-
-    minimum_imaginary_component = (
-        ASYMPTOTIC_DIRECT_EVALUATION_INTERCEPT
-        + ASYMPTOTIC_DIRECT_EVALUATION_SLOPE
-        * reflected_abscissa.real
-    )
-
-    integer_shift: int = 0
-
-    if reflected_abscissa.imag < minimum_imaginary_component:
-        integer_shift = ceil(
-            (
-                minimum_imaginary_component
-                - reflected_abscissa.imag
-            ) / ASYMPTOTIC_DIRECT_EVALUATION_SLOPE
-        )
-
-    shifted_abscissa = reflected_abscissa - integer_shift
-
-    _ = "computing the asymptotic expansion variable"
-
-    epsilon = exp(
-        ASYMPTOTIC_FIXED_POINT * shifted_abscissa
-        + ASYMPTOTIC_EXPANSION_PARAMETER
-    )
-
-    _ = "evaluating the asymptotic polynomial via Horner's method"
-
-    polynomial_contribution = complex(
-        evaluate_polynomial_via_horner(
-            epsilon,
-            ASYMPTOTIC_COEFFICIENTS,
-        )
-    )
-
-    _ = "computing the periodic correction"
-
-    periodic_contribution = (
-        ASYMPTOTIC_PERIODIC_COEFFICIENT
-        * epsilon
-        * exp(2j * pi * shifted_abscissa)
-    )
-
-    result = polynomial_contribution + periodic_contribution
-
-    _ = "applying exponential iteration when necessary"
-
-    for _ in range(integer_shift):
-        try:
-            result = exp(result)
-
-        except OverflowError:
-            return complex(float("nan"), float("nan"))
-
-    _ = "restoring complex conjugation symmetry"
-
-    return result.conjugate() if abscissa.imag < 0 else result
 
 
 def compute_natural_tetration_via_kneser_method(
@@ -163,7 +85,7 @@ def compute_natural_tetration_via_kneser_method(
     _ = "selecting the asymptotic approximation when appropriate"
 
     if abs(abscissa.imag) > SHIFTED_TAYLOR_MAXIMUM_IMAGINARY_COMPONENT:
-        return evaluate_asymptotic_tetration(abscissa)
+        return helper_evaluate_asymptotic_tetration(abscissa)
 
     _ = "reducing the abscissa to the centered fundamental strip"
 

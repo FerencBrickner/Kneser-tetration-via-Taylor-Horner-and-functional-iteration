@@ -19,20 +19,24 @@ A numerical approximation of natural tetration for real and complex heights.
 
 ## Visualizations
 
+### Phase
+![Phase](heatmaps/kneser_phase.png)
+
+### 3D Surface plot
+![Surface_plot](surface_plots/tetration_3d_magnitude.png)
+
+### Riemann sphere phase coloring of the Northern Hemisphere
+
+![Riemann_sphere](riemann_sphere_plots/tetration_riemann_sphere_phase_north.png)
+
 ### Domain coloring
 ![Domain coloring](heatmaps/kneser_tetration.png)
 
 ### Polar grid
 ![Polar grid](heatmaps/kneser_polar_grid.png)
 
-### 3D Surface plot
-![Surface_plot](surface_plots/tetration_3d_magnitude.png)
-
 ### Magnitude
 ![Magnitude](heatmaps/kneser_magnitude.png)
-
-### Phase
-![Phase](heatmaps/kneser_phase.png)
 
 ### Real component
 ![Real component](heatmaps/kneser_real_component.png)
