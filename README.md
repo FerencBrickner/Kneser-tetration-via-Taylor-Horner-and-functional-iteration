@@ -1,3 +1,5 @@
+![Automated testing](https://github.com/FerencBrickner/Kneser-tetration-via-Taylor-Horner-and-functional-iteration/actions/workflows/tests.yml/badge.svg)
+
 # Kneser's tetration
 
 A numerical approximation of natural tetration for real and complex heights.
